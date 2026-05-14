@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Signature du contrat de vente</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f4f5f7;color:#1a1a2e;min-height:100vh}
+.header{background:#1B2A4A;color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px}
+.header h1{font-size:16px;font-weight:600;letter-spacing:.02em}
+.header p{font-size:12px;color:#C9A84C;margin-top:2px}
+.container{max-width:720px;margin:0 auto;padding:20px 16px}
+.card{background:#fff;border-radius:10px;border:0.5px solid #e5e7eb;padding:20px;margin-bottom:16px}
+.card-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#6b7280;margin-bottom:14px;padding-bottom:10px;border-bottom:0.5px solid #e5e7eb;display:flex;align-items:center;gap:7px}
+.card-title i{font-size:15px;color:#C9A84C}
+.loading{text-align:center;padding:60px 20px;color:#6b7280}
+.loading i{font-size:36px;margin-bottom:12px;display:block;color:#C9A84C}
+.error-box{background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;padding:16px;text-align:center;color:#991b1b}
+
+/* Contrat */
+.ct{font-family:Georgia,serif;font-size:12px;line-height:1.75;color:#222}
+.ch{background:#1B2A4A;padding:16px 20px;border-radius:7px 7px 0 0;text-align:center}
+.ch h1{color:#fff;font-size:16px;letter-spacing:.05em;margin-bottom:2px}
+.ch p{color:#C9A84C;font-size:10px;letter-spacing:.09em}
+.gr{height:2px;background:#C9A84C;margin:0 0 14px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pb2{background:#f5f5f0;border:0.5px solid #ccc;border-radius:5px;padding:10px 12px;font-size:11px}
+.pb2 strong{display:block;color:#1B2A4A;font-size:10px;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.at{font-size:10px;font-weight:bold;color:#1B2A4A;letter-spacing:.07em;text-transform:uppercase;margin:14px 0 4px;border-bottom:1px solid #C9A84C;padding-bottom:3px}
+.ab{font-size:11px;line-height:1.7;color:#333;margin:4px 0}
+.fd{color:#999;font-style:italic}
+.cf{font-size:9.5px;color:#888;text-align:center;margin-top:14px;border-top:0.5px solid #ddd;padding-top:8px;font-style:italic}
+
+/* Signature */
+.sig-label{font-size:13px;font-weight:600;color:#1B2A4A;margin-bottom:10px}
+.sig-area{border:1.5px solid #d1d5db;border-radius:8px;cursor:crosshair;display:block;touch-action:none;background:#fafafa;width:100%;height:180px}
+.sig-area:focus{outline:none;border-color:#1B2A4A}
+.sig-wrap{position:relative;margin-bottom:8px}
+.sig-clear{position:absolute;top:8px;right:8px;background:#f4f5f7;border:0.5px solid #d1d5db;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;color:#6b7280;font-family:inherit}
+.sig-clear:hover{color:#1a1a2e}
+.sig-hint{font-size:11px;color:#9ca3af;text-align:center;margin-top:4px}
+.btn-sign{width:100%;background:#0F6E56;color:#fff;border:none;border-radius:8px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;transition:opacity .15s}
+.btn-sign:hover{opacity:.88}
+.btn-sign:disabled{opacity:.5;cursor:not-allowed}
+.success-box{background:#f0f7f4;border:1px solid #0F6E56;border-radius:10px;padding:24px;text-align:center;display:none}
+.success-box i{font-size:48px;color:#0F6E56;margin-bottom:12px;display:block}
+.success-box h2{font-size:18px;color:#0F6E56;margin-bottom:8px}
+.success-box p{font-size:13px;color:#555;line-height:1.6}
+.already-signed{background:#fff8e6;border:1px solid #C9A84C;border-radius:8px;padding:14px;font-size:13px;color:#8a6a00;text-align:center;margin-bottom:16px;display:none}
+@media(max-width:500px){.pg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <i class="ti ti-file-text" style="font-size:24px;color:#C9A84C"></i>
+  <div>
+    <h1>Contrat de vente — Signature</h1>
+    <p>Lisez attentivement le contrat avant de signer</p>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Loading -->
+  <div id="loadingView" class="loading">
+    <i class="ti ti-loader-2 ti-spin"></i>
+    <p>Chargement du contrat...</p>
+  </div>
+
+  <!-- Erreur -->
+  <div id="errorView" style="display:none">
+    <div class="error-box">
+      <i class="ti ti-alert-circle" style="font-size:32px;margin-bottom:10px;display:block"></i>
+      <strong>Lien invalide ou expiré</strong><br>
+      <span style="font-size:13px">Demandez un nouveau lien au vendeur.</span>
+    </div>
+  </div>
+
+  <!-- Succès (après signature) -->
+  <div class="success-box" id="successView">
+    <i class="ti ti-circle-check"></i>
+    <h2>Signature envoyée !</h2>
+    <p>Votre signature a bien été transmise au vendeur.<br>Il pourra maintenant finaliser le contrat.</p>
+    <p style="margin-top:12px;font-size:12px;color:#888">Vous pouvez fermer cette page.</p>
+  </div>
+
+  <!-- Contenu principal -->
+  <div id="mainView" style="display:none">
+
+    <!-- Déjà signé -->
+    <div class="already-signed" id="alreadySigned">
+      <i class="ti ti-info-circle"></i> Ce contrat a déjà été signé. Votre signature est enregistrée.
+    </div>
+
+    <!-- Contrat -->
+    <div class="card">
+      <div class="card-title"><i class="ti ti-file-description"></i> Contrat de vente</div>
+      <div class="ct" id="contractDisplay"></div>
+    </div>
+
+    <!-- Zone de signature -->
+    <div class="card" id="signZone">
+      <div class="card-title"><i class="ti ti-signature"></i> Votre signature</div>
+      <div class="sig-label" id="buyerNameLabel">Acheteur</div>
+      <div class="sig-wrap">
+        <canvas id="sigCanvas" class="sig-area" width="600" height="180"></canvas>
+        <button class="sig-clear" onclick="clearCanvas()"><i class="ti ti-trash"></i> Effacer</button>
+      </div>
+      <div class="sig-hint">Dessinez votre signature avec le doigt ou la souris</div>
+      <button class="btn-sign" id="btnSign" onclick="submitSignature()">
+        <i class="ti ti-check"></i> Confirmer et signer le contrat
+      </button>
+      <p style="font-size:11px;color:#9ca3af;text-align:center;margin-top:10px">En signant, vous acceptez les termes du contrat ci-dessus.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+var contractId = null;
+var hasDrawn = false;
+var drawing = false;
+var sigDataUrl = null;
+
+// 👇 Même clé que dans index.html
+const JSONBIN_KEY = '$2a$10$qpA9zl.VjpUOlTIAWQJ7fO1zumGKBe7I5JzqTK418ggYRAwS9kDTG';
+
+// Récupérer l'ID depuis l'URL
+var params = new URLSearchParams(window.location.search);
+contractId = params.get('id');
+
+if (!contractId) {
+  document.getElementById('loadingView').style.display = 'none';
+  document.getElementById('errorView').style.display = 'block';
+} else {
+  loadContract();
+}
+
+async function loadContract() {
+  try {
+    var res = await fetch('https://api.jsonbin.io/v3/b/' + contractId + '/latest', {
+      headers: { 'X-Master-Key': JSONBIN_KEY }
+    });
+    if (!res.ok) throw new Error('Not found');
+    var data = await res.json();
+    var record = data.record;
+
+    document.getElementById('loadingView').style.display = 'none';
+    document.getElementById('mainView').style.display = 'block';
+
+    // Afficher le contrat
+    renderContract(record.contract);
+
+    // Déjà signé ?
+    if (record.status === 'signe') {
+      document.getElementById('alreadySigned').style.display = 'block';
+      document.getElementById('signZone').style.opacity = '0.5';
+      document.getElementById('btnSign').disabled = true;
+    }
+
+    // Nom acheteur
+    var nom = record.contract.a_nom || 'Acheteur';
+    document.getElementById('buyerNameLabel').textContent = nom;
+
+    // Init canvas
+    initCanvas();
+
+  } catch(e) {
+    document.getElementById('loadingView').style.display = 'none';
+    document.getElementById('errorView').style.display = 'block';
+  }
+}
+
+function esc(s){return s?s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):''}
+function dot(val,n){return val?'<strong>'+esc(val)+'</strong>':'<span class="fd">'+'.'.repeat(n||30)+'</span>';}
+function fmtDate(d){if(!d)return null;var p=d.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d;}
+
+function renderContract(c) {
+  if(!c) return;
+  var pieces = c.b_chambres ? '<li>'+esc(c.b_chambres)+' chambre(s)</li>' : '';
+  if(c.b_pieces){c.b_pieces.split('\n').filter(function(x){return x.trim();}).forEach(function(p){pieces+='<li>'+esc(p)+'</li>';});}
+  var dSig = fmtDate(c.d_signature), dTransfert = fmtDate(c.d_transfert);
+
+  document.getElementById('contractDisplay').innerHTML =
+    '<div class="ch"><h1>CONTRAT DE VENTE</h1><p>D\'UNE MAISON D\'HABITATION</p></div>'+
+    '<div class="gr"></div>'+
+    '<p class="ab" style="margin:6px 0 10px"><strong>ENTRE LES SOUSSIGNÉS :</strong></p>'+
+    '<div class="pg">'+
+      '<div class="pb2"><strong>Le Vendeur</strong><p>Nom : '+dot(c.v_nom)+'</p><p>Né(e) le : '+dot(c.v_naiss,25)+'</p><p>Adresse : '+dot(c.v_addr,25)+'</p></div>'+
+      '<div class="pb2"><strong>L\'Acheteur</strong><p>Nom : '+dot(c.a_nom)+'</p><p>Né(e) le : '+dot(c.a_naiss,25)+'</p><p>Adresse : '+dot(c.a_addr,25)+'</p><p>Pièce d\'identité : '+dot(c.a_pi,20)+'</p></div>'+
+    '</div>'+
+    '<p class="ab" style="font-style:italic;margin:6px 0 12px">Il a été convenu et arrêté ce qui suit :</p>'+
+    '<div class="at">Article 1 – Objet du contrat</div>'+
+    '<p class="ab">Le présent contrat a pour objet la vente d\'une maison à usage d\'habitation, appartenant au Vendeur, que l\'Acheteur accepte aux conditions ci-après définies.</p>'+
+    '<div class="at">Article 2 – Description du bien</div>'+
+    '<p class="ab">Adresse : '+dot(c.b_addr,30)+'<br>Terrain : '+dot(c.b_terrain?c.b_terrain+' m²':'',10)+'&nbsp;|&nbsp;Habitable : '+dot(c.b_hab?c.b_hab+' m²':'',10)+'</p>'+
+    '<p class="ab">Composition : <ul style="padding-left:16px;margin:4px 0">'+(pieces||'<li>(à compléter)</li>')+'</ul></p>'+
+    '<div class="at">Article 3 – Prix de vente</div>'+
+    '<p class="ab">Prix de vente : '+dot(c.p_montant,20)+'<br>(en toutes lettres : '+dot(c.p_lettres,35)+')</p>'+
+    '<div class="at">Article 4 – Modalités de paiement</div>'+
+    '<p class="ab">Le paiement sera effectué selon les modalités convenues entre les parties.</p>'+
+    '<div class="at">Article 5 – Transfert de propriété</div>'+
+    '<p class="ab">Date de transfert : '+dot(dTransfert,15)+'.</p>'+
+    '<div class="at">Article 6 – État du bien</div>'+
+    '<p class="ab">Vendu en l\'état connu de l\'Acheteur. Garantie contre vice caché conformément à la loi.</p>'+
+    '<div class="at">Article 7 – Garanties & diagnostics</div>'+
+    '<p class="ab">Tous diagnostics obligatoires (DPE, amiante, plomb, termites, électricité, gaz…) sont annexés au présent contrat.</p>'+
+    '<div class="at">Article 8 – Conditions suspensives</div>'+
+    '<p class="ab">Absence de servitude d\'urbanisme.</p>'+
+    '<div class="at">Article 9 – Charges & taxes</div>'+
+    '<p class="ab">Répartition prorata temporis à compter du transfert de propriété.</p>'+
+    '<div class="at">Article 10 – Frais & honoraires</div>'+
+    '<p class="ab">À la charge de : <strong>'+esc(c.j_frais||"l'Acheteur")+'</strong></p>'+
+    '<div class="at">Article 11 – Litiges</div>'+
+    '<p class="ab">Tout litige sera soumis à '+dot(c.j_ville?'la juridiction de '+c.j_ville:null,20)+'.</p>'+
+    (c.j_clauses?'<div class="at">Clauses particulières</div><p class="ab">'+esc(c.j_clauses)+'</p>':'')+
+    '<p class="ab" style="margin-top:14px">Fait à '+dot(c.d_lieu,20)+', le '+dot(dSig,15)+'</p>'+
+    '<div class="cf">Ce contrat constitue l\'accord complet entre les parties.</div>';
+}
+
+// ---- CANVAS ----
+function initCanvas() {
+  var canvas = document.getElementById('sigCanvas');
+  var ctx = canvas.getContext('2d');
+  ctx.strokeStyle = '#1B2A4A'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+    if (e.touches) return {x:(e.touches[0].clientX-rect.left)*scaleX, y:(e.touches[0].clientY-rect.top)*scaleY};
+    return {x:(e.clientX-rect.left)*scaleX, y:(e.clientY-rect.top)*scaleY};
+  }
+  function start(e){e.preventDefault();drawing=true;var p=getPos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);}
+  function move(e){e.preventDefault();if(!drawing)return;var p=getPos(e);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.beginPath();ctx.moveTo(p.x,p.y);hasDrawn=true;}
+  function end(e){e.preventDefault();if(!drawing)return;drawing=false;sigDataUrl=canvas.toDataURL('image/png');}
+
+  canvas.addEventListener('mousedown',start);
+  canvas.addEventListener('mousemove',move);
+  canvas.addEventListener('mouseup',end);
+  canvas.addEventListener('mouseleave',end);
+  canvas.addEventListener('touchstart',start,{passive:false});
+  canvas.addEventListener('touchmove',move,{passive:false});
+  canvas.addEventListener('touchend',end,{passive:false});
+}
+
+function clearCanvas() {
+  var canvas = document.getElementById('sigCanvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  hasDrawn = false; sigDataUrl = null;
+}
+
+// ---- ENVOI SIGNATURE ----
+async function submitSignature() {
+  if (!hasDrawn || !sigDataUrl) {
+    alert('Veuillez dessiner votre signature avant de confirmer.');
+    return;
+  }
+
+  var btn = document.getElementById('btnSign');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader ti-spin"></i> Envoi en cours...';
+
+  try {
+    // Récupérer les données actuelles du bin
+    var getRes = await fetch('https://api.jsonbin.io/v3/b/' + contractId + '/latest', {
+      headers: { 'X-Master-Key': JSONBIN_KEY }
+    });
+    var getData = await getRes.json();
+    var record = getData.record;
+
+    // Mettre à jour avec la signature
+    record.signature_acheteur = sigDataUrl;
+    record.signed_at = new Date().toISOString();
+    record.status = 'signe';
+
+    var putRes = await fetch('https://api.jsonbin.io/v3/b/' + contractId, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': JSONBIN_KEY
+      },
+      body: JSON.stringify(record)
+    });
+
+    if (!putRes.ok) throw new Error('Erreur lors de la sauvegarde');
+
+    // Succès
+    document.getElementById('mainView').style.display = 'none';
+    document.getElementById('successView').style.display = 'block';
+
+  } catch(e) {
+    alert('Erreur lors de l\'envoi : ' + e.message + '\nVérifiez votre connexion et réessayez.');
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-check"></i> Confirmer et signer le contrat';
+  }
+}
+</script>
+</body>
+</html>
